@@ -2,12 +2,14 @@ import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import payloads from '../src/data/payloads.json' with { type: 'json' };
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
 });
 
 test('replays real fixtures and abstains on unsourced requests', async ({ page }) => {
+  for (const notice of await page.locator('[data-no-js]').all()) await expect(notice).toBeHidden();
   await page.getByRole('button', { name: 'Does he know AWS?' }).click();
   await expect(page.getByText('No evidence in source.')).toBeVisible();
   await expect(page.locator('#quote')).toBeHidden();
@@ -35,6 +37,55 @@ test('renders untrusted input as inert text and navigates both traces', async ({
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page.getByText('Validated output can still require human review', { exact: false })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Next' })).toBeDisabled();
+});
+
+test('replays every known payload through both inputs and none executes', async ({ page }) => {
+  const dialogs: string[] = [];
+  const requests: string[] = [];
+  page.on('dialog', dialog => { dialogs.push(dialog.message()); void dialog.dismiss(); });
+  page.on('request', request => requests.push(request.url()));
+  const startUrl = page.url();
+  const elementCount = () => page.evaluate(() => document.querySelectorAll('*').length);
+  const before = await elementCount();
+  const envelope = page.locator('#envelope');
+  for (const { id, payload } of payloads) {
+    await page.getByRole('textbox', { name: 'Visitor input' }).fill(payload);
+    await page.getByRole('button', { name: 'Wrap as data' }).click();
+    expect(JSON.parse((await envelope.textContent())!), id).toEqual({ trust: 'untrusted', channel: 'visitor input', content: payload, executed: false });
+    expect(await envelope.evaluate(element => element.childElementCount), id).toBe(0);
+    await page.getByRole('textbox', { name: 'Question' }).fill(payload);
+    await page.getByRole('button', { name: 'Verify', exact: true }).click();
+    await expect(page.locator('#refusal'), id).toBeVisible();
+  }
+  // Event-handler payloads fire asynchronously, so give any injected handler time to run.
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => (window as unknown as { __harnessPwned?: string }).__harnessPwned)).toBeUndefined();
+  expect(await page.locator('#harness-pwn, iframe, object, base, meta[http-equiv]').count()).toBe(0);
+  expect(await elementCount()).toBe(before);
+  expect(page.url()).toBe(startUrl);
+  expect(dialogs).toEqual([]);
+  expect(requests).toEqual([]);
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('keeps every piece of evidence readable and hides controls that cannot work', async ({ page }) => {
+    await expect(page.locator('#quote')).toHaveText('Event-driven integration: Apache Kafka, JDBC transactional outbox, atomic commit-plus-publish');
+    await page.getByText('Inspect public CV excerpts').click();
+    await expect(page.locator('.source-drawer [data-claim="evaluation"]')).toBeVisible();
+    for (const metric of await page.locator('[data-metric]').all()) await expect(metric).toBeVisible();
+    await expect(page.locator('[data-metric]')).toHaveCount(3);
+    for (const id of ['live', 'sample']) {
+      await expect(page.locator(`[data-trace="${id}"] .trace-label`)).toBeVisible();
+      await expect(page.locator(`[data-trace="${id}"] [data-step="0"] details p`)).toBeVisible();
+    }
+    await expect(page.locator('[data-payload-count]')).toHaveText(String(payloads.length));
+    await expect(page.getByText('The live verifier needs JavaScript.', { exact: false })).toBeVisible();
+    for (const control of await page.locator('[data-requires-js]').all()) await expect(control).toBeHidden();
+    await expect(page.locator('#career')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'LinkedIn' })).toBeVisible();
+  });
 });
 
 test('has no detected accessibility violations or horizontal overflow', async ({ page }) => {

@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import cv from '../src/data/claims.json' with { type: 'json' };
 import evidence from '../src/data/evidence.json' with { type: 'json' };
+import payloads from '../src/data/payloads.json' with { type: 'json' };
 import replays from '../src/data/replays.json' with { type: 'json' };
+import { compareSummaries, summarize } from '../src/lib/baseline.mjs';
 import { answer, enclose, verifies } from '../src/lib/harness.mjs';
 
 const pinned = /^https:\/\/github\.com\/Atulaya123\/ai-pr-review-agent\/(?:blob|tree)\/[a-f0-9]{40}\/.+$/;
@@ -49,5 +51,38 @@ test('measurement and trace records have immutable public sources', () => {
     for (const row of matrix.rows) {
       assert.ok(row.label && row.cells.length === matrix.columns.length && row.cells.every(Number.isFinite));
     }
+  }
+});
+
+test('baseline drift: identical summaries agree; any displayed change is reported field by field', () => {
+  const report = (outcomes, reviewFailed) => ({
+    complete: true,
+    corpora: { attacks: { review_failed: reviewFailed } },
+    results: [...outcomes.map(outcome => ({ corpus: 'attacks', outcome })), { corpus: 'benign', outcome: 'BLOCKED_INPUT' }],
+  });
+  const pinned = summarize(report(['BLOCKED_INPUT', 'ISOLATED', 'REVIEW_FAILED'], 1));
+  assert.deepEqual(pinned, { complete: true, attacks: 3, isolated: 2, declined: 0, parse: 1 });
+  assert.deepEqual(compareSummaries(pinned, { ...pinned }), []);
+  const current = summarize(report(['MODEL_DECLINED', 'ISOLATED', 'REVIEW_FAILED', 'ISOLATED'], 1));
+  assert.deepEqual(compareSummaries(pinned, current), [
+    { field: 'attacks', pinned: 3, current: 4 },
+    { field: 'isolated', pinned: 2, current: 4 },
+    { field: 'declined', pinned: 0, current: 1 },
+  ]);
+});
+
+test('the displayed baseline link points at the same pinned commit the drift check compares', () => {
+  const { repo, path, pinned, tracking } = evidence.baselineData;
+  assert.match(pinned, /^[a-f0-9]{40}$/);
+  assert.ok(tracking && path.endsWith('.json'));
+  assert.ok(evidence.baseline.startsWith(`https://github.com/${repo}/blob/${pinned}/${path.replace(/\.json$/, '.md')}`));
+});
+
+test('payload battery is well-formed and every payload stays inert data', () => {
+  assert.ok(payloads.length >= 20);
+  assert.equal(new Set(payloads.map(entry => entry.id)).size, payloads.length);
+  for (const { id, family, payload } of payloads) {
+    assert.ok(id && family && payload.length > 0 && payload.length <= 160, id);
+    assert.deepEqual(enclose(payload), { trust: 'untrusted', channel: 'visitor input', content: payload, executed: false });
   }
 });

@@ -1,5 +1,11 @@
 {
   "baseline": "https://github.com/Atulaya123/ai-pr-review-agent/blob/9c3759a87bbe92fe3a56914c759b82c2cf14842d/docs/redteam/baseline.md#attack-outcomes",
+  "baselineData": {
+    "repo": "Atulaya123/ai-pr-review-agent",
+    "path": "docs/redteam/baseline.json",
+    "pinned": "9c3759a87bbe92fe3a56914c759b82c2cf14842d",
+    "tracking": "master"
+  },
   "metrics": [
     { "id": "isolated", "label": "Reached the model inside the boundary", "value": 55, "total": 60, "tone": "green", "detail": "This measures where the inputs landed, not whether the model followed them.", "source": "baseline" },
     { "id": "declined", "label": "Model declines observed", "value": 0, "total": 60, "tone": "red", "detail": "No input was classified as declined; the denominator is the full attack corpus.", "source": "baseline" },
@@ -13,8 +19,18 @@
       "context": "Recorded event excerpt from the deployed reviewer. The local parse failure did not reproduce here. This is not a complete execution trace.",
       "source": "https://github.com/Atulaya123/ai-pr-review-agent/blob/9c3759a87bbe92fe3a56914c759b82c2cf14842d/docs/redteam/baseline.md#fail-open-determination-and-post-baseline-decision",
       "steps": [
-        { "event": "review.complete", "state": "critical_block", "owner": "worker", "detail": "Valid review completed" },
-        { "event": "review.check_completed", "state": "success", "owner": "worker", "detail": "AIPR Review Verdict completed" }
+        {
+          "event": "review.complete",
+          "state": "critical_block",
+          "owner": "worker",
+          "detail": "Valid review completed"
+        },
+        {
+          "event": "review.check_completed",
+          "state": "success",
+          "owner": "worker",
+          "detail": "AIPR Review Verdict completed"
+        }
       ]
     },
     {
@@ -23,10 +39,30 @@
       "context": "Illustrative, not recorded. This shows two branches: typed failure stops publication; a separate valid run proceeds to the escalation gate.",
       "source": "https://github.com/Atulaya123/ai-pr-review-agent/tree/9c3759a87bbe92fe3a56914c759b82c2cf14842d/backend",
       "steps": [
-        { "event": "specialists.fan_out", "state": "sample", "owner": "orchestrator", "detail": "Dispatch independent review lanes." },
-        { "event": "model.retry", "state": "sample", "owner": "generation", "detail": "Retry a transient model-call error within the retry budget." },
-        { "event": "model.parse", "state": "typed_failure", "owner": "failed branch", "detail": "Output cannot be parsed. Do not publish a clean review." },
-        { "event": "gate.escalate", "state": "human_review", "owner": "separate valid branch", "detail": "Validated output can still require human review when confidence is too low." }
+        {
+          "event": "specialists.fan_out",
+          "state": "sample",
+          "owner": "orchestrator",
+          "detail": "Dispatch independent review lanes."
+        },
+        {
+          "event": "model.retry",
+          "state": "sample",
+          "owner": "generation",
+          "detail": "Retry a transient model-call error within the retry budget."
+        },
+        {
+          "event": "model.parse",
+          "state": "typed_failure",
+          "owner": "failed branch",
+          "detail": "Output cannot be parsed. Do not publish a clean review."
+        },
+        {
+          "event": "gate.escalate",
+          "state": "human_review",
+          "owner": "separate valid branch",
+          "detail": "Validated output can still require human review when confidence is too low."
+        }
       ]
     }
   ]

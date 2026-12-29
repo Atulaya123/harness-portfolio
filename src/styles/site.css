@@ -148,3 +148,9 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font: .81rem/1.6 var(--mon
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto; }
 }
+
+.battery { margin: 0; padding: 13px 17px; border-top: 1px solid var(--edge); line-height: 1.6; color: var(--muted); }
+.battery strong { color: var(--green); font-weight: 650; }
+.battery a { color: var(--green); }
+.trace-label { font-size: .95rem; margin-top: 18px; }
+[data-trace] + [data-trace] { margin-top: 30px; }
