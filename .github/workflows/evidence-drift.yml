@@ -1,0 +1,52 @@
+name: Evidence drift
+
+# The eval wall is pinned to an upstream commit for provenance. This job notices
+# when the upstream baseline moves on, so pinned numbers never go stale silently.
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Upstream ref to compare against (defaults to the tracked branch)
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: evidence-drift
+  cancel-in-progress: false
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - id: check
+        run: node scripts/check-drift.mjs drift-report.md
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DRIFT_REF: ${{ inputs.ref }}
+      - name: Open or update the drift issue
+        if: steps.check.outputs.drift == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          STATUS: ${{ steps.check.outputs.status }}
+        run: |
+          gh label create evidence-drift --color D93F0B --description "Pinned evidence diverged from upstream" --force
+          existing=$(gh issue list --label evidence-drift --state open --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file drift-report.md
+          else
+            gh issue create --label evidence-drift --title "Evidence drift ($STATUS): pinned eval baseline differs from upstream" --body-file drift-report.md
+          fi
