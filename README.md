@@ -2,6 +2,8 @@
 
 Atulya Vaibhav Rai’s interactive portfolio, built around a simple rule: **if the site cannot point to evidence, it does not make the claim.** The site is static Astro and TypeScript with plain CSS and browser-local interactions. It requires no model account, API keys, analytics, backend, or paid hosting.
 
+[Live site](https://atulaya123.github.io/harness-portfolio/) · [Project case study](docs/case-study.md)
+
 ## Run locally
 
 Use Node 22 (`nvm use`), then:
@@ -42,4 +44,4 @@ To add evidence, add a reviewed excerpt or a measured row with a pinned source. 
 
 The private CV is not a build input and is not checked in. The public export includes selected competency lines, the name, three role titles and date ranges, the employer name, and the three contact details. It omits the phone, home address and location qualifiers, the summary, employer details and internal metrics, the detailed incident and support narrative, vendor and tenant implementation details, the unrelated internship and project, the CV project writeups, education, certifications, the full skills list, all other competency bullets, and any claim-discipline notes. The final contact addresses and excerpt selection are for review before publication.
 
-The Pages workflow is manual-only. After approving the site and pushing to a repository under `Atulaya123`, choose **GitHub Actions** as the Pages source and run **Deploy portfolio to Pages** on `main`. GitHub supplies the correct project subpath. Nothing in this checkout creates a remote repository, pushes commits, or deploys the site.
+The site is published under `Atulaya123`, with **GitHub Actions** as the Pages source. After pushing reviewed changes to `main`, run **Deploy portfolio to Pages** manually. GitHub supplies the correct project subpath. A push alone does not deploy the site.
