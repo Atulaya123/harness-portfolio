@@ -2,7 +2,7 @@
   "source": "Reviewed public excerpts from Atulya Vaibhav Rai’s CV",
   "claims": {
     "name": "Atulya Vaibhav Rai",
-    "kafka": "Event-driven integration: Apache Kafka, JDBC transactional outbox, atomic commit-plus-publish",
+    "kafka": "Event-driven integration: Apache Kafka (production), JDBC transactional outbox, atomic commit-plus-publish",
     "java": "Java and Spring Boot microservices on a multi-tenant platform",
     "identity": "Identity and access: OAuth 2.0, OIDC, SAML 2.0, JWT, RBAC, federation",
     "delivery": "Release engineering: GitHub Actions, Ansible, multi-environment gating, required status checks",
