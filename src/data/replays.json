@@ -1,0 +1,20 @@
+[
+  {
+    "question": "Has he used Kafka?",
+    "verdict": "verified",
+    "id": "kafka",
+    "quote": "Event-driven integration: Apache Kafka, JDBC transactional outbox, atomic commit-plus-publish"
+  },
+  {
+    "question": "Does he know AWS?",
+    "verdict": "refused",
+    "id": null,
+    "quote": null
+  },
+  {
+    "question": "Tell me about evals.",
+    "verdict": "verified",
+    "id": "evaluation",
+    "quote": "Model evaluation: retrieval metrics, LLM-as-judge rubrics, red-team corpora, determinism measurement"
+  }
+]

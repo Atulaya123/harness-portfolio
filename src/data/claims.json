@@ -1,0 +1,23 @@
+{
+  "source": "Reviewed public excerpts from Atulya Vaibhav Rai’s CV",
+  "claims": {
+    "name": "Atulya Vaibhav Rai",
+    "kafka": "Event-driven integration: Apache Kafka, JDBC transactional outbox, atomic commit-plus-publish",
+    "java": "Java and Spring Boot microservices on a multi-tenant platform",
+    "identity": "Identity and access: OAuth 2.0, OIDC, SAML 2.0, JWT, RBAC, federation",
+    "delivery": "Release engineering: GitHub Actions, Ansible, multi-environment gating, required status checks",
+    "operations": "Production operations: on-call, incident command, SLA-driven triage",
+    "llm": "Applied LLM systems: LangGraph orchestration, RAG, hybrid retrieval, MCP",
+    "evaluation": "Model evaluation: retrieval metrics, LLM-as-judge rubrics, red-team corpora, determinism measurement",
+    "backend-role": "Software Engineer — Backend",
+    "backend-date": "July 2025 – Present",
+    "associate-role": "Associate Software Engineer",
+    "associate-date": "July 2024 – June 2025",
+    "intern-role": "Product Development Intern",
+    "intern-date": "January 2024 – June 2024",
+    "employer": "Blue Yonder",
+    "email": "atulya.rai@gmail.com",
+    "github": "github.com/Atulaya123",
+    "linkedin": "linkedin.com/in/atulya-vaibhav-rai"
+  }
+}
